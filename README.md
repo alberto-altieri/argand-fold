@@ -1,5 +1,11 @@
-# argand-fold
-Visualizer showing how complex functions warp the argand-gauss plane
+<div align="center">
+
+  # argand-fold
+  Visualizer showing how complex functions warp the argand-gauss plane
+
+![Python 3.8+](https://img.shields.io/badge/python-3.8%2B-2a583c)
+
+</div>
 
 > [!important]
 > This is simply a dumb test version
