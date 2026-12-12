@@ -71,10 +71,20 @@ def plane(x_extent, y_extent, spacing, resolution, colors = True, polar = False,
 
    return grid
 
-def f(z):
-   return np.log(z)
+def riemann(z, depth):
+   if depth <= 1:
+      return 1
+   else:
+      return 1/(z**depth) + riemann(z, depth - 1)
 
-grid = plane(x_extent, y_extent, spacing, 2000, unitCircle=True, wide = 5)
+def f(z):
+   return riemann(z, 10)
+
+name = input("Function name: ")
+wideness = input("Insert Wideness factor: ")
+resolution = input("Insert Resolution factor: ")
+
+grid = plane(x_extent, y_extent, spacing, int(resolution), unitCircle=True, wide = int(wideness))
 
 fig, ax = plt.subplots(figsize=(11, 11))
 
@@ -94,6 +104,7 @@ def singleframe(): #this function only draws the final frame
 
 def updater(frame): #this function updates each frame
    t = frame / (n_frames - 1)
+   
    ax.clear()
    ax.set_aspect("equal")
    ax.set_xlim(-x_extent, x_extent)
@@ -102,20 +113,29 @@ def updater(frame): #this function updates each frame
    ax.axvline(0, color="gray", lw=0.5)
    ax.set_xlabel("Re")
    ax.set_ylabel("Im")
-
+   
    for z, color in grid:
+      #z = z + smoothfunc(t)*(f(z) - z)
       z = z + smoothfunc(t)*(f(z) - z)
       #z = z * (f(z) / z) ** t
       ax.plot(z.real, z.imag, color=color, lw=1.0)
 
+   print(f"Frame: {frame}\n")
+
 
 anim = animator.FuncAnimation(fig, updater, frames = n_frames, interval = 33)
-#anim.save("gallery/videos/wide_log(z).mp4", writer="ffmpeg", fps=30)
-print("video is exported!")
-anim.save("gallery/gifs/wide_log(z).gif", writer="pillow", fps=30)
-print("gif is exported!")
 
-singleframe()
-plt.show()
+#Exporting Video
+print(f"Exporting Video:\n")
+anim.save(f"gallery/videos/{name}.mp4", writer="ffmpeg", fps=30)
+print(f"\nVideo is exported!")
 
-print("done!")
+#Exporting Gif
+print(f"Exporting Gif:\n")
+anim.save(f"gallery/gifs/{name}.gif", writer="pillow", fps=30)
+print(f"\ngif is exported!")
+
+#singleframe()
+#plt.show()
+
+print(f"\n\ndone!")
